@@ -1,0 +1,17 @@
+target/
+.git
+.gitignore
+*.md
+logs/
+*.log
+*.log.gz
+.idea
+.vscode
+.env
+deploy/secrets/
+deploy/tls/
+backups/
+.apt_generated
+.settings
+.classpath
+.project

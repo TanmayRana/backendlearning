@@ -1,0 +1,140 @@
+name: backend-learning
+
+services:
+  nginx:
+    image: nginx:1.30-alpine
+    restart: unless-stopped
+    depends_on:
+      app:
+        condition: service_healthy
+    ports:
+      - "${HTTPS_PORT:-443}:443"
+    volumes:
+      - ./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ${TLS_DIR:-./deploy/tls}:/etc/nginx/tls:ro
+    networks:
+      - edge
+    logging: &logging
+      driver: local
+      options:
+        max-size: 20m
+        max-file: "5"
+
+  app:
+    image: ${APP_IMAGE:-backend-learning:local}
+    build: .
+    scale: 2
+    restart: unless-stopped
+    stop_grace_period: 40s
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 768m
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      SPRING_CONFIG_IMPORT: configtree:/run/secrets/
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/backend_learning
+      SPRING_DATASOURCE_USERNAME: backend_app
+      SPRING_FLYWAY_URL: jdbc:postgresql://db:5432/backend_learning
+      SPRING_FLYWAY_USER: backend_migrator
+      REDIS_HOST: redis
+      OIDC_ISSUER_URI: ${OIDC_ISSUER_URI:?Set OIDC_ISSUER_URI}
+      OIDC_AUDIENCE: ${OIDC_AUDIENCE:?Set OIDC_AUDIENCE}
+      JAVA_TOOL_OPTIONS: -XX:MaxRAMPercentage=65
+      LOG_PATH: /tmp
+    secrets:
+      - source: db_app_password
+        target: spring.datasource.password
+      - source: db_migration_password
+        target: spring.flyway.password
+      - source: redis_password
+        target: spring.data.redis.password
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "--max-time", "3", "http://localhost:8080/actuator/health/readiness"]
+      interval: 10s
+      timeout: 4s
+      start_period: 45s
+      retries: 5
+    networks:
+      - edge
+      - data
+    logging: *logging
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: backend_learning
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets:
+      - postgres_password
+      - db_app_password
+      - db_migration_password
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./deploy/init-db.sh:/docker-entrypoint-initdb.d/10-roles.sh:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "backend_learning"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - data
+    logging: *logging
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    mem_limit: 256m
+    user: redis
+    read_only: true
+    tmpfs:
+      - /tmp:mode=1777
+    secrets:
+      - redis_password
+    command:
+      - /bin/sh
+      - -ec
+      - |
+        password=$$(cat /run/secrets/redis_password)
+        case "$$password" in ''|*[!0123456789abcdef]*) exit 1;; esac
+        test "$${#password}" -eq 64
+        umask 077
+        printf 'requirepass %s\n' "$$password" > /tmp/redis.conf
+        exec redis-server /tmp/redis.conf --save "" --appendonly no --maxmemory 128mb --maxmemory-policy allkeys-lru
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/secrets/redis_password) redis-cli ping | grep -qx PONG"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks:
+      - data
+    logging: *logging
+
+networks:
+  edge:
+  data:
+    internal: true
+
+volumes:
+  pgdata:
+
+secrets:
+  postgres_password:
+    file: ${SECRETS_DIR:-./deploy/secrets}/postgres_password
+  db_app_password:
+    file: ${SECRETS_DIR:-./deploy/secrets}/db_app_password
+  db_migration_password:
+    file: ${SECRETS_DIR:-./deploy/secrets}/db_migration_password
+  redis_password:
+    file: ${SECRETS_DIR:-./deploy/secrets}/redis_password

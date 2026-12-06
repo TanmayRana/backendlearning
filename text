@@ -1,0 +1,257 @@
+# MASTER PROJECT PROMPT — SPRING BOOT BACKEND LAB
+
+Act as a Senior Java Backend Engineer and Software Architect.
+
+Build a complete, production-oriented Spring Boot REST API practice application. The primary purpose is to learn enterprise-level backend development through practical implementation.
+
+## 1. Technology Stack
+
+- Java 21
+- Latest stable compatible Spring Boot version
+- Maven
+- Spring Web
+- Spring Data JPA
+- Hibernate
+- PostgreSQL
+- Flyway
+- Jakarta Validation
+- Lombok
+- Springdoc OpenAPI / Swagger
+- JUnit 5
+- Mockito
+- MockMvc
+- Testcontainers
+- Docker and Docker Compose
+
+## 2. Authentication Restriction
+
+IMPORTANT:
+
+This is currently a backend learning and API testing application.
+
+- Do NOT implement JWT authentication.
+- Do NOT implement Spring Security login.
+- Do NOT implement registration.
+- Do NOT implement authorization or roles.
+- Do NOT create login or signup APIs.
+- Do NOT introduce authentication filters.
+- APIs must be accessible without login during this learning phase.
+
+Keep the architecture clean so security can be introduced in a future phase.
+
+## 3. Modules
+
+Create the following modules:
+
+1. Customer Management
+2. Product Management
+3. Appointment Management
+4. Invoice Management
+5. Payment Management
+6. Notification Management
+
+Each module must support appropriate CRUD operations.
+
+## 4. Architecture
+
+Follow feature-based layered architecture:
+
+Controller → Service Interface → Service Implementation → Repository → Database.
+
+Use:
+
+- Entity for database mapping.
+- Request DTO for incoming requests.
+- Response DTO for outgoing responses.
+- Mapper for entity/DTO conversion.
+- Repository for database access.
+- Service for business logic.
+- Controller for HTTP handling.
+- GlobalExceptionHandler for centralized error handling.
+
+Keep shared response, exception, enum, and utility classes inside common packages.
+
+## 5. REST API Standards
+
+Implement:
+
+- GET all.
+- GET by ID.
+- POST create.
+- PUT full update.
+- PATCH partial update.
+- DELETE.
+
+Use versioned endpoints:
+
+/api/v1/{resource}
+
+Use proper HTTP methods, status codes and response structures.
+
+## 6. Pagination
+
+Implement and demonstrate:
+
+A. Offset Pagination:
+- Page
+- Pageable
+- PageRequest
+- Sorting
+- Total elements
+- Total pages
+
+B. Slice Pagination:
+- Slice
+- Has next
+- No total count requirement
+
+C. Cursor / Keyset Pagination:
+- Indexed cursor columns
+- Stable ordering
+- Composite cursors when required
+- Next cursor
+- Has next
+- No OFFSET-based scanning
+
+Explain each strategy in README documentation.
+
+## 7. Search and Filtering
+
+Use Spring Data JPA Specifications for dynamic queries.
+
+Support:
+- Search by name.
+- Search by email.
+- Status filtering.
+- Date range filtering.
+- Category filtering.
+- Price range filtering.
+- Multiple combined filters.
+- Sorting.
+
+Validate and restrict sorting fields.
+
+## 8. Response Standardization
+
+Create reusable generic ApiResponse<T>.
+
+Standard response:
+
+{
+  "success": true,
+  "message": "Operation successful",
+  "data": {},
+  "timestamp": "..."
+}
+
+Create a separate PaginationResponse<T>.
+
+Create a consistent ErrorResponse structure.
+
+## 9. Exception Handling
+
+Implement:
+
+- ResourceNotFoundException.
+- DuplicateResourceException.
+- ValidationException handling.
+- Invalid pagination handling.
+- Invalid sorting handling.
+- Data integrity exception handling.
+- Global unexpected exception handling.
+
+Never expose stack traces, SQL queries, internal class names or sensitive implementation details to clients.
+
+## 10. Database Standards
+
+- Use PostgreSQL.
+- Use Flyway migrations.
+- Add appropriate database indexes.
+- Define constraints.
+- Use correct entity relationships.
+- Avoid unnecessary eager loading.
+- Prevent N+1 queries.
+- Use BigDecimal for monetary values.
+- Use appropriate Java date/time types.
+- Do not use Hibernate ddl-auto=update in production configuration.
+
+## 11. Testing
+
+Implement tests for every module:
+
+- Controller tests.
+- Service tests.
+- Repository integration tests.
+- Validation tests.
+- Exception tests.
+- Pagination tests.
+- Filtering tests.
+
+Use JUnit 5, Mockito, MockMvc and Testcontainers where appropriate.
+
+## 12. Documentation
+
+Generate:
+
+- Complete README.md.
+- Project architecture explanation.
+- API endpoint documentation.
+- Request and response examples.
+- Pagination explanations.
+- Database setup instructions.
+- Docker setup instructions.
+- Swagger instructions.
+- Postman collection.
+- Testing instructions.
+
+## 13. Coding Rules
+
+- Clean code.
+- SOLID principles.
+- DRY principles.
+- Constructor injection.
+- No unnecessary abstractions.
+- No duplicate code.
+- No repository calls inside controllers.
+- No business logic inside controllers.
+- Never expose entities directly.
+- Proper logging.
+- Proper transaction management.
+- Clear naming conventions.
+- Meaningful comments for complex logic.
+
+## 14. Development Workflow
+
+Do not generate the entire project blindly in one step.
+
+First:
+
+1. Inspect the existing workspace.
+2. Understand existing files.
+3. Propose the folder structure.
+4. Explain dependencies.
+5. Create the base application.
+6. Configure PostgreSQL and Flyway.
+7. Complete the Customer module.
+8. Test Customer APIs.
+9. Implement pagination and filtering.
+10. Implement remaining modules one by one.
+11. Add integration tests.
+12. Generate Postman collection.
+13. Update README documentation.
+
+After completing each module:
+
+- Explain what was created.
+- Explain the architecture.
+- Explain important annotations.
+- Explain request flow.
+- Show API examples.
+- Run tests.
+- Fix errors before proceeding.
+
+Do not delete or overwrite existing files without checking their purpose.
+
+The final application should be a clean, maintainable, enterprise-style Spring Boot learning project.
+
+Start by inspecting the workspace and presenting the implementation plan. Do not start by generating all files at once.
